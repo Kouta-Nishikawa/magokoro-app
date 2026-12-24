@@ -398,3 +398,156 @@ Figma：https://www.figma.com/design/ip8JbHFEcOyvGW2XurV8zh/%E7%9C%9F%E5%BF%83%E
 
 - [x] メールアドレス
 - [x] パスワード
+
+12.ER図・データベース設計
+
+## ER図
+
+![真心アプリのER図](docs/images/er-diagram.png)
+
+## 本サービスの概要（700文字以内）
+
+真心アプリは、子育てをする家族が育児情報や日々のタスクを共有し、協力して育児に取り組むことをサポートするアプリです。
+
+主な想定ユーザーは、子どもを育てる夫婦や家族です。
+
+家族グループを作成し、招待URLを共有することで、複数の家族メンバーが同じ情報を確認・管理できます。
+
+主な機能として、ユーザー登録・ログイン、家族グループの作成・参加、子どもの情報管理、授乳・睡眠・排泄・食事・健康状態などの育児記録の登録・閲覧、家族間でのタスク依頼・完了管理、アプリ内通知を実装する予定です。
+
+これにより、育児に関する情報共有を円滑にし、家族間の負担を軽減することを目指します。
+
+## MVPで実装する予定の機能
+
+- ユーザー登録・ログイン・ログアウト
+- パスワード再設定
+- ゲストログイン
+- 家族グループの作成
+- 招待URLによる家族グループへの参加
+- 家族グループの切り替え
+- 子どもの情報の登録・編集・削除・閲覧
+- 育児記録の登録・編集・削除・閲覧
+  - 授乳
+  - 睡眠
+  - おむつ・排泄
+  - 食事
+  - 健康状態
+- 家族タスクの登録・編集・削除・閲覧
+- タスクの担当者指定・完了管理
+- アプリ内通知
+  - タスクを依頼されたとき
+  - タスクが完了したとき
+  - 育児記録が登録されたとき
+
+## テーブル詳細
+
+### 1. users（ユーザー）
+
+- id : bigint / ユーザーID（主キー）
+- name : string / ユーザーの表示名
+- email : string / ログイン用メールアドレス（ユニーク制約）
+- encrypted_password : string / 暗号化されたパスワード
+- reset_password_token : string / パスワード再設定用トークン（ユニーク制約）
+- reset_password_sent_at : datetime / パスワード再設定メールの送信日時
+- is_guest : boolean / ゲストユーザーかどうか
+- created_at : datetime / 作成日時
+- updated_at : datetime / 更新日時
+
+### 2. family_groups（家族グループ）
+
+- id : bigint / 家族グループID（主キー）
+- name : string / 家族グループ名
+- invite_token : string / 家族グループへの招待URLに使用するトークン（ユニーク制約）
+- created_at : datetime / 作成日時
+- updated_at : datetime / 更新日時
+
+### 3. family_memberships（家族グループ所属）
+
+- id : bigint / 所属ID（主キー）
+- user_id : bigint / ユーザーID（外部キー）
+- family_group_id : bigint / 家族グループID（外部キー）
+- role : string / 家族グループ内の役割
+- created_at : datetime / 作成日時
+- updated_at : datetime / 更新日時
+
+※ user_id と family_group_id の組み合わせにユニーク制約を設定し、同じユーザーが同じ家族グループに重複して所属することを防ぎます。
+
+### 4. children（子ども）
+
+- id : bigint / 子どもID（主キー）
+- family_group_id : bigint / 所属する家族グループID（外部キー）
+- name : string / 子どもの名前
+- birthday : date / 生年月日
+- gender : string / 性別
+- notes : text / 備考
+- created_at : datetime / 作成日時
+- updated_at : datetime / 更新日時
+
+### 5. childcare_records（育児記録）
+
+- id : bigint / 育児記録ID（主キー）
+- child_id : bigint / 子どもID（外部キー）
+- recorded_by_id : bigint / 記録したユーザーID（外部キー）
+- record_type : string / 記録の種類（授乳・睡眠・排泄・食事・健康状態など）
+- recorded_at : datetime / 記録日時
+- feeding_type : string / 授乳の種類
+- amount_ml : integer / 授乳量（ml）
+- duration_minutes : integer / 所要時間（分）
+- sleep_started_at : datetime / 睡眠開始日時
+- sleep_ended_at : datetime / 睡眠終了日時
+- diaper_type : string / おむつの種類
+- stool_condition : string / 便の状態
+- meal_description : text / 食事内容
+- meal_amount : string / 食事量
+- temperature : decimal / 体温
+- health_memo : text / 健康状態に関するメモ
+- created_at : datetime / 作成日時
+- updated_at : datetime / 更新日時
+
+※ record_type に応じて使用するカラムを分け、該当しない項目はNULLを許容します。
+
+### 6. tasks（タスク）
+
+- id : bigint / タスクID（主キー）
+- family_group_id : bigint / 家族グループID（外部キー）
+- child_id : bigint / 関連する子どもID（外部キー・任意）
+- requester_id : bigint / タスクを依頼したユーザーID（外部キー）
+- assignee_id : bigint / タスクの担当者ID（外部キー・任意）
+- task_type : string / タスクの種類（育児・買い物・家事）
+- status : string / タスクの状態（未完了・完了）
+- title : string / タスク名
+- description : text / タスクの詳細
+- completed_at : datetime / タスクの完了日時
+- created_at : datetime / 作成日時
+- updated_at : datetime / 更新日時
+
+※ assignee_id がNULLの場合は、特定の担当者を指定せず、家族全員で対応するタスクとします。
+
+### 7. notifications（通知）
+
+- id : bigint / 通知ID（主キー）
+- user_id : bigint / 通知を受け取るユーザーID（外部キー）
+- actor_id : bigint / 通知を発生させたユーザーID（外部キー・任意）
+- kind : string / 通知の種類（タスク依頼・タスク完了・育児記録登録など）
+- notifiable_type : string / 通知対象のモデル名
+- notifiable_id : bigint / 通知対象のレコードID
+- title : string / 通知タイトル
+- message : text / 通知内容
+- read_at : datetime / 通知を確認した日時
+- created_at : datetime / 作成日時
+- updated_at : datetime / 更新日時
+
+※ notifiable_type と notifiable_id を組み合わせ、通知対象となるタスクや育児記録を特定します。
+
+## ER図の注意点
+
+- [ ] 最新のER図スクリーンショットがPRに掲載されているか
+- [ ] テーブル名は複数形になっているか
+- [ ] カラムの型は記載されているか
+- [ ] 主キー・外部キーは適切に設定されているか
+- [ ] リレーションは正しく描かれているか
+- [ ] 多対多の関係を中間テーブルで適切に表現できているか
+- [ ] STIを使用していないか
+- [ ] postsテーブルにpost_nameのような命名をしていないか
+- [ ] README・卒業制作カリキュラムに記載したMVP機能に必要なテーブルが揃っているか
+- [ ] 第2正規形・第3正規形を意識した設計になっているか（目安）

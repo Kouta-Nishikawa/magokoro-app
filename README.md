@@ -466,7 +466,6 @@ Figma：https://www.figma.com/design/ip8JbHFEcOyvGW2XurV8zh/%E7%9C%9F%E5%BF%83%E
 - id : bigint / 所属ID（主キー）
 - user_id : bigint / ユーザーID（外部キー）
 - family_group_id : bigint / 家族グループID（外部キー）
-- role : string / 家族グループ内の役割
 - created_at : datetime / 作成日時
 - updated_at : datetime / 更新日時
 
@@ -488,25 +487,64 @@ Figma：https://www.figma.com/design/ip8JbHFEcOyvGW2XurV8zh/%E7%9C%9F%E5%BF%83%E
 - id : bigint / 育児記録ID（主キー）
 - child_id : bigint / 子どもID（外部キー）
 - recorded_by_id : bigint / 記録したユーザーID（外部キー）
-- record_type : string / 記録の種類（授乳・睡眠・排泄・食事・健康状態など）
+- record_type : string / 記録の種類（授乳・睡眠・排泄・食事・健康状態）
 - recorded_at : datetime / 記録日時
+- created_at : datetime / 作成日時
+- updated_at : datetime / 更新日時
+
+※ 育児記録の共通情報を管理するテーブルです。記録の種類によって必要な情報が異なるため、各種類の詳細情報は専用のテーブルで管理します。
+
+### 6. feeding_records（授乳記録）
+
+- id : bigint / 授乳記録ID（主キー）
+- childcare_record_id : bigint / 育児記録ID（外部キー・ユニーク制約）
 - feeding_type : string / 授乳の種類
 - amount_ml : integer / 授乳量（ml）
 - duration_minutes : integer / 所要時間（分）
+- created_at : datetime / 作成日時
+- updated_at : datetime / 更新日時
+
+### 7. sleep_records（睡眠記録）
+
+- id : bigint / 睡眠記録ID（主キー）
+- childcare_record_id : bigint / 育児記録ID（外部キー・ユニーク制約）
 - sleep_started_at : datetime / 睡眠開始日時
 - sleep_ended_at : datetime / 睡眠終了日時
+- created_at : datetime / 作成日時
+- updated_at : datetime / 更新日時
+
+### 8. diaper_records（おむつ・排泄記録）
+
+- id : bigint / 排泄記録ID（主キー）
+- childcare_record_id : bigint / 育児記録ID（外部キー・ユニーク制約）
 - diaper_type : string / おむつの種類
 - stool_condition : string / 便の状態
+- created_at : datetime / 作成日時
+- updated_at : datetime / 更新日時
+
+### 9. meal_records（食事記録）
+
+- id : bigint / 食事記録ID（主キー）
+- childcare_record_id : bigint / 育児記録ID（外部キー・ユニーク制約）
 - meal_description : text / 食事内容
 - meal_amount : string / 食事量
+- created_at : datetime / 作成日時
+- updated_at : datetime / 更新日時
+
+### 10. health_records（健康記録）
+
+- id : bigint / 健康記録ID（主キー）
+- childcare_record_id : bigint / 育児記録ID（外部キー・ユニーク制約）
 - temperature : decimal / 体温
 - health_memo : text / 健康状態に関するメモ
 - created_at : datetime / 作成日時
 - updated_at : datetime / 更新日時
 
-※ record_type に応じて使用するカラムを分け、該当しない項目はNULLを許容します。
+※ 育児記録は、共通情報を childcare_records に保存し、授乳・睡眠・排泄・食事・健康状態の詳細情報をそれぞれ専用のテーブルで管理します。これにより、記録の種類に応じて不要なカラムがNULLになることを減らし、今後の機能追加にも対応しやすい構成にしています。
 
-### 6. tasks（タスク）
+※ 各詳細テーブルの childcare_record_id にはユニーク制約を設定し、1つの育児記録に対して対応する詳細レコードが1つだけ紐づくようにします。
+
+### 11. tasks（タスク）
 
 - id : bigint / タスクID（主キー）
 - family_group_id : bigint / 家族グループID（外部キー）
@@ -523,21 +561,62 @@ Figma：https://www.figma.com/design/ip8JbHFEcOyvGW2XurV8zh/%E7%9C%9F%E5%BF%83%E
 
 ※ assignee_id がNULLの場合は、特定の担当者を指定せず、家族全員で対応するタスクとします。
 
-### 7. notifications（通知）
+### 12. notifications（通知）
 
 - id : bigint / 通知ID（主キー）
 - user_id : bigint / 通知を受け取るユーザーID（外部キー）
 - actor_id : bigint / 通知を発生させたユーザーID（外部キー・任意）
-- kind : string / 通知の種類（タスク依頼・タスク完了・育児記録登録など）
-- notifiable_type : string / 通知対象のモデル名
-- notifiable_id : bigint / 通知対象のレコードID
+- task_id : bigint / 通知対象のタスクID（外部キー・任意）
+- childcare_record_id : bigint / 通知対象の育児記録ID（外部キー・任意）
+- kind : string / 通知の種類（タスク依頼・タスク完了・育児記録登録）
 - title : string / 通知タイトル
 - message : text / 通知内容
 - read_at : datetime / 通知を確認した日時
 - created_at : datetime / 作成日時
 - updated_at : datetime / 更新日時
 
-※ notifiable_type と notifiable_id を組み合わせ、通知対象となるタスクや育児記録を特定します。
+※ 通知対象は task_id または childcare_record_id で管理します。タスクに関する通知では task_id を、育児記録に関する通知では childcare_record_id を使用します。
+
+※ 通知対象を外部キーで明示することで、通知対象となるタスクや育児記録との関連をデータベース上で管理できるようにします。
+
+※ kind と通知対象の外部キーの組み合わせが正しくなるよう、アプリケーション側でもバリデーションを行います。
+
+## enumで管理するカラムの値
+
+各カラムで使用する値は、以下のとおりです。
+
+### children
+
+| カラム名 | 型 | 制約・説明 |
+| --- | --- | --- |
+| gender | string | NULL許可。`male`（男性）、`female`（女性）、`unknown`（不明） |
+
+### childcare_records
+
+| カラム名 | 型 | 制約・説明 |
+| --- | --- | --- |
+| record_type | string | NOT NULL。`feeding`（授乳）、`sleep`（睡眠）、`diaper`（おむつ・排泄）、`meal`（食事）、`health`（健康状態） |
+
+### feeding_records
+
+| カラム名 | 型 | 制約・説明 |
+| --- | --- | --- |
+| feeding_type | string | NOT NULL。`breast_milk`（母乳）、`formula`（ミルク） |
+
+### diaper_records
+
+| カラム名 | 型 | 制約・説明 |
+| --- | --- | --- |
+| diaper_type | string | NOT NULL。`urine`（尿）、`stool`（便）、`both`（尿と便の両方） |
+| stool_condition | string | NULL許可。`normal`（普通）、`hard`（硬い）、`soft`（柔らかい）、`watery`（水っぽい） |
+
+### notifications
+
+| カラム名 | 型 | 制約・説明 |
+| --- | --- | --- |
+| kind | string | NOT NULL。`task_requested`（タスク依頼）、`task_completed`（タスク完了）、`childcare_record_created`（育児記録登録） |
+
+※ family_memberships.role による管理者権限はMVPでは実装しないため、今回の設計から除外しています。権限機能は本リリース後に追加を検討します。
 
 ## ER図の注意点
 

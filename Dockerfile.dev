@@ -1,0 +1,15 @@
+# ローカル開発専用のイメージ(本番では使わない)
+FROM ruby:3.4-slim
+
+# build-essential: gemのコンパイル / libpq-dev: pg gem / libyaml-dev: psych gem
+RUN apt-get update -qq && \
+    apt-get install --no-install-recommends -y build-essential git libpq-dev libyaml-dev pkg-config postgresql-client && \
+    rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# Gemfileだけ先にコピーすると、コードを変えてもbundle installがキャッシュされる
+COPY Gemfile Gemfile.lock .ruby-version ./
+RUN bundle install
+
+EXPOSE 3000

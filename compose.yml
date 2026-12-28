@@ -1,0 +1,39 @@
+# ローカル開発専用の設定
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password # ローカル専用の値
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    # 前回の残ったpidファイルを消し、足りないgemがあれば入れてから起動する
+    command: bash -c "rm -f tmp/pids/server.pid && (bundle check || bundle install) && bin/rails server -b 0.0.0.0"
+    environment:
+      DB_HOST: db
+      DB_USERNAME: postgres
+      DB_PASSWORD: password
+    ports:
+      - "127.0.0.1:3000:3000" # このMacからだけアクセスできる
+    volumes:
+      - .:/app
+      - bundle_data:/usr/local/bundle
+    depends_on:
+      db:
+        condition: service_healthy
+    tty: true
+    stdin_open: true
+
+volumes:
+  postgres_data:
+  bundle_data:

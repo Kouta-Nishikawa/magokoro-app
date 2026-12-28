@@ -630,3 +630,20 @@ Figma：https://www.figma.com/design/ip8JbHFEcOyvGW2XurV8zh/%E7%9C%9F%E5%BF%83%E
 - [ ] postsテーブルにpost_nameのような命名をしていないか
 - [ ] README・卒業制作カリキュラムに記載したMVP機能に必要なテーブルが揃っているか
 - [ ] 第2正規形・第3正規形を意識した設計になっているか（目安）
+
+## ローカル開発環境
+
+Docker Desktop を起動した状態で、リポジトリのルートで実行します。Mac に Ruby や PostgreSQL を入れる必要はありません。
+
+| 目的 | コマンド |
+| --- | --- |
+| 初回のビルド | `docker compose build` |
+| 起動(http://localhost:3000) | `docker compose up` |
+| DBの作成・マイグレーション(起動中に別のターミナルで) | `docker compose exec web bin/rails db:prepare` |
+| コードの書き方チェック | `docker compose exec web bin/rubocop` |
+| セキュリティチェック | `docker compose exec web bin/brakeman` |
+| 停止 | `docker compose down` |
+
+- Ruby 3.4 / Rails 8.1 / PostgreSQL 17 を使います。
+- `docker compose down -v` を実行すると、ローカルのDBのデータも消えます。
+- `config/master.key` は Git に含まれません。別のPCで開発する場合や本番の設定で必要になるため、安全な場所に控えておきます。

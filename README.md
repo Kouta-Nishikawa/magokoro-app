@@ -647,3 +647,26 @@ Docker Desktop を起動した状態で、リポジトリのルートで実行�
 - Ruby 3.4 / Rails 8.1 / PostgreSQL 17 を使います。
 - `docker compose down -v` を実行すると、ローカルのDBのデータも消えます。
 - `config/master.key` は Git に含まれません。別のPCで開発する場合や本番の設定で必要になるため、安全な場所に控えておきます。
+
+## 本番環境(Render / Neon)
+
+`main` ブランチにマージすると、Render が自動でデプロイします。
+
+| 項目 | 値 |
+| --- | --- |
+| Render | Web Service(Ruby / Free / Singapore) |
+| Database | Neon(PostgreSQL 17 / Free / Singapore / 接続プールなし) |
+| Build Command | `./bin/render-build.sh` |
+| Start Command | `bundle exec puma -C config/puma.rb` |
+| Health Check Path | `/up` |
+
+環境変数は Render の画面で登録します。値は Git に入れません。
+
+| 名前 | 内容 |
+| --- | --- |
+| `DATABASE_URL` | Neon の接続文字列(Connection pooling をオフにしたもの) |
+| `RAILS_MASTER_KEY` | `config/master.key` の中身 |
+| `RAILS_ENV` | `production` |
+| `BUNDLE_WITHOUT` | `development:test` |
+
+無料枠では、15分アクセスがないとアプリがスリープし、次の表示に1分ほどかかります。

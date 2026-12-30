@@ -42,6 +42,9 @@ group :development, :test do
 
   # テスト(RSpec)
   gem "rspec-rails", "~> 8.1"
+
+  # テストデータの作成
+  gem "factory_bot_rails", "~> 6.5"
 end
 
 group :development do

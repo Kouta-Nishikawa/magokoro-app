@@ -27,6 +27,11 @@ gem "bootsnap", require: false
 # バリデーションエラーなどの日本語訳
 gem "rails-i18n", "~> 8.1"
 
+# 認証(ユーザー登録・ログイン)
+gem "devise", "~> 5.0"
+# Deviseのメッセージの日本語訳
+gem "devise-i18n", "~> 1.16"
+
 group :development, :test do
   # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem
   gem "debug", platforms: %i[ mri windows ], require: "debug/prelude"

@@ -655,7 +655,8 @@ Docker Desktop を起動した状態で、リポジトリのルートで実行�
 | --- | --- |
 | `spec/models/` | バリデーションなど、モデルのテスト |
 | `spec/requests/` | 画面の表示やアクセス制御のテスト |
-| `spec/factories/` | テスト用データの定義(FactoryBot導入後) |
+| `spec/factories/` | テスト用データの定義(FactoryBot) |
+| `spec/support/` | テスト全体で使う共通の設定 |
 
 - ファイル名は `〇〇_spec.rb` にします。
 - 1ファイルだけ実行する場合は `docker compose exec web bin/rspec spec/requests/static_pages_spec.rb` のように指定します。

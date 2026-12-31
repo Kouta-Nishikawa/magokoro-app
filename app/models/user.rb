@@ -3,4 +3,15 @@ class User < ApplicationRecord
   devise :database_authenticatable, :registerable, :validatable
 
   validates :name, presence: true, length: { maximum: 50 }
+
+  # ゲストは毎回新しく作り、ほかのゲストや実ユーザーと共有しない。
+  # サンプルデータは、各機能ができた時にここへ追加する
+  def self.create_guest!
+    create!(
+      name: "ゲスト",
+      email: "guest_#{SecureRandom.uuid}@example.com",
+      password: SecureRandom.urlsafe_base64(32),
+      is_guest: true
+    )
+  end
 end

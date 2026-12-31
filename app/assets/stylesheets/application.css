@@ -104,13 +104,8 @@ body {
   line-height: 1.5;
 }
 
-.hero__lead,
-.hero__note {
+.hero__lead {
   color: var(--color-text-sub);
-}
-
-.hero__note {
-  font-size: 0.875rem;
 }
 
 .hero__actions {
@@ -118,6 +113,14 @@ body {
   flex-direction: column;
   gap: 12px;
   margin-top: 24px;
+}
+
+/* button_to のボタンも、リンクのボタンと同じ見た目にそろえる */
+.hero__actions button {
+  width: 100%;
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
 }
 
 .button {

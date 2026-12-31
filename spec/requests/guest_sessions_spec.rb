@@ -5,8 +5,10 @@ RSpec.describe "ゲストログイン", type: :request do
 
   let(:limit_message) { "少し時間をおいてから、もう一度お試しください。" }
 
-  def guest_log_in(ip: "203.0.113.1")
-    post guest_session_path, env: { "REMOTE_ADDR" => ip }
+  # ip は remote_ip、cf_ip はCloudflareが付けるCF-Connecting-IPヘッダーになる
+  def guest_log_in(ip: "203.0.113.1", cf_ip: nil)
+    headers = cf_ip ? { "CF-Connecting-IP" => cf_ip } : {}
+    post guest_session_path, headers: headers, env: { "REMOTE_ADDR" => ip }
   end
 
   # ログアウトせずに次の人がアクセスした状態を作るため、Cookieを消す
@@ -97,6 +99,36 @@ RSpec.describe "ゲストログイン", type: :request do
       reset!
 
       expect { guest_log_in(ip: "203.0.113.2") }.to change(User, :count).by(1)
+    end
+
+    it "CF-Connecting-IPが同じなら、remote_ipが違っても合わせて数える" do
+      expect do
+        11.times do |i|
+          reset!
+          guest_log_in(ip: "203.0.113.#{i + 1}", cf_ip: "198.51.100.1")
+        end
+      end.to change(User, :count).by(10)
+      expect(response).to redirect_to(root_path)
+    end
+
+    it "CF-Connecting-IPが違えば、remote_ipが同じでも別々に数える" do
+      expect do
+        11.times do |i|
+          reset!
+          guest_log_in(cf_ip: "198.51.100.#{i + 1}")
+        end
+      end.to change(User, :count).by(11)
+      expect(response).to redirect_to(home_path)
+    end
+
+    it "CF-Connecting-IPが不正な値なら、remote_ipで数える" do
+      expect do
+        11.times do |i|
+          reset!
+          guest_log_in(cf_ip: "invalid-#{i}")
+        end
+      end.to change(User, :count).by(10)
+      expect(response).to redirect_to(root_path)
     end
 
     it "3分たつと、もう一度作れる" do

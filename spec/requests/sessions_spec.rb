@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe "ログイン", type: :request do
+RSpec.describe "ログイン・ログアウト", type: :request do
   let!(:user) { create(:user) }
   let(:error_message) { "メールアドレスまたはパスワードが違います" }
 
@@ -62,5 +62,68 @@ RSpec.describe "ログイン", type: :request do
     get new_user_session_path
 
     expect(response).to redirect_to(root_path)
+  end
+
+  describe "ログアウト" do
+    # TOPページの本文にも「ログイン」リンクがあるため、ヘッダーの中だけを調べる
+    def header
+      response.parsed_body.at_css("header")
+    end
+
+    def login_link
+      header.at_css("a[href='#{new_user_session_path}']")
+    end
+
+    def logout_form
+      header.at_css("form[action='#{destroy_user_session_path}']")
+    end
+
+    it "ログイン中は、ヘッダーに名前とログアウトボタンが表示される" do
+      log_in
+      get root_path
+
+      expect(header.text).to include("#{user.name}さん")
+      expect(logout_form.text).to include("ログアウト")
+      expect(login_link).to be_nil
+    end
+
+    it "未ログインでは、ヘッダーにログアウトボタンが表示されない" do
+      get root_path
+
+      expect(logout_form).to be_nil
+      expect(login_link).to be_present
+    end
+
+    it "ログアウトすると、TOPページへ移ってメッセージが表示される" do
+      log_in
+
+      delete destroy_user_session_path
+
+      expect(response).to redirect_to(root_path)
+      expect(response).to have_http_status(:see_other)
+      follow_redirect!
+      expect(response.body).to include("ログアウトしました")
+    end
+
+    it "ログアウト後は、次のリクエストでも未ログインとして扱われる" do
+      log_in
+      delete destroy_user_session_path
+      follow_redirect!
+
+      get root_path
+
+      expect(login_link).to be_present
+      expect(logout_form).to be_nil
+      expect(header.text).not_to include("#{user.name}さん")
+    end
+
+    it "未ログインでログアウトしても、エラーにならずTOPページへ移る" do
+      delete destroy_user_session_path
+
+      expect(response).to redirect_to(root_path)
+      follow_redirect!
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("既にログアウト済みです")
+    end
   end
 end

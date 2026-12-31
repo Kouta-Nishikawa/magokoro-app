@@ -1,0 +1,11 @@
+<%# 記録(ホーム)以外のリンク先は仮。各機能の実装時に差し替える %>
+<nav class="tab-bar" aria-label="メインメニュー">
+  <%= link_to home_path, class: "tab-bar__item tab-bar__item--current", aria: { current: "page" } do %>
+    <%= icon :record %>記録
+  <% end %>
+  <% [ [ :task, "タスク" ], [ :notification, "通知" ], [ :menu, "メニュー" ] ].each do |name, label| %>
+    <%= link_to "#", class: "tab-bar__item" do %>
+      <%= icon name %><%= label %>
+    <% end %>
+  <% end %>
+</nav>

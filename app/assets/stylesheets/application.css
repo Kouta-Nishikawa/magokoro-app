@@ -238,6 +238,222 @@ body {
   text-align: center;
 }
 
+/* ホーム画面 */
+.home-entry {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 16px;
+  background: var(--color-soft);
+  border-radius: 14px;
+  color: inherit;
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+
+/* 固定表示のボタンとタブバーに、記録が隠れないように下を空ける */
+body:has(.tab-bar) .main {
+  padding-top: 16px;
+  padding-bottom: 180px;
+}
+
+.home-child {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.home-child__avatar {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  background: var(--color-soft);
+  border-radius: 16px;
+  font-size: 1.5rem;
+}
+
+.home-child__name {
+  margin: 0;
+  font-size: 1.125rem;
+  line-height: 1.4;
+}
+
+.home-child__age {
+  margin: 0;
+  color: var(--color-text-sub);
+  font-size: 0.75rem;
+}
+
+.home-child__group {
+  margin-left: auto;
+  padding: 4px 12px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-soft);
+  border-radius: 999px;
+  font-size: 0.75rem;
+}
+
+.home-summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 12px 0;
+  text-align: center;
+}
+
+.home-summary__item {
+  padding: 8px 4px;
+  border-radius: 16px;
+  font-size: 0.75rem;
+}
+
+.home-summary__item dd {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: bold;
+}
+
+/* 記録の種類ごとの色 */
+.home-summary__item--formula, .timeline__icon--formula { background: #faeedd; }
+.home-summary__item--diaper, .timeline__icon--urine { background: #e3f3ea; }
+.home-summary__item--sleep, .timeline__icon--sleep { background: #ece7f7; }
+.timeline__icon--breast_milk { background: #f8e6ea; }
+.timeline__icon--meal { background: #f9f3d6; }
+
+.home-date {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 8px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-soft);
+  border-radius: 999px;
+  font-weight: bold;
+}
+
+.home-date__arrow {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.home-sample {
+  color: var(--color-text-sub);
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+.timeline {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.timeline__hour {
+  flex-shrink: 0;
+  width: 40px;
+  margin: 0;
+  padding-top: 12px;
+  border-right: 2px solid var(--color-soft);
+  color: var(--color-text-sub);
+  font-size: 0.75rem;
+}
+
+.timeline__list {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timeline__record {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-soft);
+  border-radius: 20px;
+  line-height: 1.5;
+}
+
+.timeline__icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  font-size: 1.375rem;
+}
+
+.timeline__detail {
+  margin: 0;
+  color: var(--color-text-sub);
+  font-size: 0.75rem;
+}
+
+.timeline__time {
+  align-self: flex-start;
+  margin-left: auto;
+  color: var(--color-text-sub);
+  font-size: 0.75rem;
+}
+
+/* PCでは、中央の列(640px)の右端にそろえる */
+.home-add {
+  position: fixed;
+  right: max(16px, calc(50% - 304px));
+  bottom: 96px;
+  box-shadow: 0 6px 16px rgb(72 64 58 / 25%);
+}
+
+.tab-bar {
+  position: fixed;
+  bottom: 10px;
+  left: 50%;
+  display: flex;
+  width: min(100% - 20px, 608px);
+  padding: 5px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-soft);
+  border-radius: 999px;
+  transform: translateX(-50%);
+}
+
+.tab-bar__item {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 0;
+  border-radius: 999px;
+  color: inherit;
+  font-size: 0.6875rem;
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+.tab-bar__item .icon {
+  font-size: 1.25rem;
+}
+
+.tab-bar__item--current {
+  background: var(--color-soft);
+  font-weight: bold;
+}
+
 /* PC向け */
 @media (min-width: 768px) {
   .header {

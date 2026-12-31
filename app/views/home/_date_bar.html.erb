@@ -1,0 +1,6 @@
+<%# 日付の切り替えは仮。育児記録の実装時に、前日・翌日へ移動できるようにする %>
+<nav class="home-date" aria-label="日付の切り替え">
+  <%= link_to "‹", "#", class: "home-date__arrow", aria: { label: "前の日" } %>
+  <span><%= l Time.zone.today, format: "%-m/%-d(%a)" %></span>
+  <%= link_to "›", "#", class: "home-date__arrow", aria: { label: "次の日" } %>
+</nav>

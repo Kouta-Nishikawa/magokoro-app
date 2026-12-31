@@ -1,0 +1,9 @@
+<%# 仮表示。育児記録の実装時に、最後の記録の時刻へ置き換える %>
+<dl class="home-summary">
+  <% [ [ "最後のミルク", "21:15", "formula" ], [ "最後のおむつ", "20:50", "diaper" ], [ "ねんね開始", "21:40", "sleep" ] ].each do |label, time, kind| %>
+    <div class="home-summary__item home-summary__item--<%= kind %>">
+      <dt><%= label %></dt>
+      <dd><%= time %></dd>
+    </div>
+  <% end %>
+</dl>

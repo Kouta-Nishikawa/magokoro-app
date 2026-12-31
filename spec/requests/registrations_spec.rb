@@ -14,10 +14,10 @@ RSpec.describe "ユーザー登録", type: :request do
     expect(response.body).to include("新規登録", "名前", "メールアドレス")
   end
 
-  it "登録するとユーザーが保存され、TOPページに完了メッセージが出る" do
+  it "登録するとユーザーが保存され、ホーム画面に完了メッセージが出る" do
     expect { register }.to change(User, :count).by(1)
     expect(User.last).to have_attributes(name: "テスト太郎", email: "taro@example.com", is_guest: false)
-    expect(response).to redirect_to(root_path)
+    expect(response).to redirect_to(home_path)
 
     follow_redirect!
     expect(response.body).to include("アカウント登録が完了しました")

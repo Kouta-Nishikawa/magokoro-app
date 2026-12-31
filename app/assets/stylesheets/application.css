@@ -7,6 +7,7 @@
   --color-accent: #8a705a;    /* 茶色(白文字が読める濃さ) */
   --color-text: #48403a;
   --color-text-sub: #746960;
+  --color-error: #a8432f;
 }
 
 /* スマホ向けを基本にする */
@@ -39,6 +40,40 @@ body {
   font-size: 1.125rem;
   font-weight: bold;
   text-decoration: none;
+}
+
+/* 名前とログアウトボタンを右側にまとめる */
+.header__account {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* ボタンは縮めず、名前の側を省略する */
+.header__logout {
+  flex-shrink: 0;
+}
+
+/* button要素は標準で文字の書体を引き継がないため指定する */
+.header__logout .button {
+  padding-inline: 16px;
+  background: var(--color-surface);
+  font-family: inherit;
+  cursor: pointer;
+}
+
+/* 長い名前は「…」で省略して、ヘッダーが崩れないようにする */
+.header__user {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.875rem;
+}
+
+.header__logo {
+  flex-shrink: 0;
 }
 
 .main {
@@ -132,6 +167,69 @@ body {
 .card__list {
   margin-bottom: 0;
   padding-left: 1.25em;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.form__field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.form__field input {
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 2px solid var(--color-border);
+  border-radius: 12px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+
+.form__hint {
+  color: var(--color-text-sub);
+}
+
+/* input[type=submit] にもボタンの見た目を当てる */
+.form .button {
+  background-color: var(--color-accent);
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+/* Deviseのエラー表示 */
+#error_explanation {
+  padding: 12px 16px;
+  border: 2px solid var(--color-error);
+  border-radius: 12px;
+  color: var(--color-error);
+}
+
+#error_explanation h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+#error_explanation ul {
+  margin: 4px 0 0;
+  padding-left: 1.25em;
+}
+
+.flash {
+  margin: 0 0 24px;
+  padding: 12px 16px;
+  background: var(--color-soft);
+  border-radius: 12px;
+}
+
+.flash--alert {
+  color: var(--color-error);
 }
 
 .footer {

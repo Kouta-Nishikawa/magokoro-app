@@ -3,13 +3,15 @@
   <h1 class="hero__title">家族みんなで、<br>育児を分かち合う</h1>
   <p class="hero__lead">真心アプリは、0〜2歳の子どもを育てる家族のための、育児記録と「お願いごと」の共有アプリです。</p>
 
-  <%# リンク先は仮。認証機能(#9〜#12)の実装時に差し替える %>
-  <div class="hero__actions">
-    <%= link_to "新規登録してはじめる", "#", class: "button button--primary" %>
-    <%= link_to "ログイン", "#", class: "button button--outline" %>
-    <%= link_to "ゲストとして試す（ゲストログイン）", "#", class: "button button--soft" %>
-  </div>
-  <p class="hero__note">※登録・ログイン機能は現在準備中です</p>
+  <% unless user_signed_in? %>
+    <%# ゲストログインのリンク先は仮。ゲストログインのissueで差し替える %>
+    <div class="hero__actions">
+      <%= link_to "新規登録してはじめる", new_user_registration_path, class: "button button--primary" %>
+      <%= link_to "ログイン", new_user_session_path, class: "button button--outline" %>
+      <%= link_to "ゲストとして試す（ゲストログイン）", "#", class: "button button--soft" %>
+    </div>
+    <p class="hero__note">※ゲストログインは現在準備中です</p>
+  <% end %>
 </section>
 
 <section class="card">

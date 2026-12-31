@@ -1,0 +1,58 @@
+require "rails_helper"
+
+RSpec.describe User, type: :model do
+  it "Factoryの値は有効で、ゲストではない" do
+    user = build(:user)
+
+    expect(user).to be_valid
+    expect(user.is_guest).to be(false)
+  end
+
+  it "Factoryで続けて作ってもメールアドレスが重複しない" do
+    first_user = create(:user)
+    second_user = create(:user)
+
+    expect(second_user.email).not_to eq(first_user.email)
+  end
+
+  it "名前が空だと無効" do
+    user = build(:user, name: "")
+
+    expect(user).to be_invalid
+    expect(user.errors.full_messages).to include("名前を入力してください")
+  end
+
+  it "名前は50文字まで有効で、51文字は無効" do
+    expect(build(:user, name: "あ" * 50)).to be_valid
+    expect(build(:user, name: "あ" * 51)).to be_invalid
+  end
+
+  it "メールアドレスが空だと無効" do
+    expect(build(:user, email: "")).to be_invalid
+  end
+
+  it "メールアドレスの形式が不正だと無効" do
+    expect(build(:user, email: "taro.example.com")).to be_invalid
+  end
+
+  it "パスワードが空だと無効" do
+    expect(build(:user, password: "")).to be_invalid
+  end
+
+  it "パスワードは8文字以上で有効で、7文字は無効" do
+    expect(build(:user, password: "a" * 8)).to be_valid
+    expect(build(:user, password: "a" * 7)).to be_invalid
+  end
+
+  it "確認用パスワードが一致しないと無効" do
+    expect(build(:user, password_confirmation: "different123")).to be_invalid
+  end
+
+  it "同じメールアドレスは大文字・小文字が違っても無効" do
+    create(:user, email: "taro@example.com")
+    user = build(:user, email: "TARO@example.com")
+
+    expect(user).to be_invalid
+    expect(user.errors.full_messages).to include("メールアドレスはすでに存在します")
+  end
+end

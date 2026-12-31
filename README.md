@@ -640,6 +640,7 @@ Docker Desktop を起動した状態で、リポジトリのルートで実行�
 | 初回のビルド | `docker compose build` |
 | 起動(http://localhost:3000) | `docker compose up` |
 | DBの作成・マイグレーション(起動中に別のターミナルで) | `docker compose exec web bin/rails db:prepare` |
+| テスト(RSpec) | `docker compose exec web bin/rspec` |
 | コードの書き方チェック | `docker compose exec web bin/rubocop` |
 | セキュリティチェック | `docker compose exec web bin/brakeman` |
 | 停止 | `docker compose down` |
@@ -647,6 +648,18 @@ Docker Desktop を起動した状態で、リポジトリのルートで実行�
 - Ruby 3.4 / Rails 8.1 / PostgreSQL 17 を使います。
 - `docker compose down -v` を実行すると、ローカルのDBのデータも消えます。
 - `config/master.key` は Git に含まれません。別のPCで開発する場合や本番の設定で必要になるため、安全な場所に控えておきます。
+
+### テストの配置ルール
+
+| 置き場所 | 内容 |
+| --- | --- |
+| `spec/models/` | バリデーションなど、モデルのテスト |
+| `spec/requests/` | 画面の表示やアクセス制御のテスト |
+| `spec/factories/` | テスト用データの定義(FactoryBot) |
+| `spec/support/` | テスト全体で使う共通の設定 |
+
+- ファイル名は `〇〇_spec.rb` にします。
+- 1ファイルだけ実行する場合は `docker compose exec web bin/rspec spec/requests/static_pages_spec.rb` のように指定します。
 
 ## 本番環境(Render / Neon)
 

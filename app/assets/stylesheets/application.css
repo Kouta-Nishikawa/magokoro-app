@@ -42,6 +42,27 @@ body {
   text-decoration: none;
 }
 
+/* 名前とログアウトボタンを右側にまとめる */
+.header__account {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* ボタンは縮めず、名前の側を省略する */
+.header__logout {
+  flex-shrink: 0;
+}
+
+/* button要素は標準で文字の書体を引き継がないため指定する */
+.header__logout .button {
+  padding-inline: 16px;
+  background: var(--color-surface);
+  font-family: inherit;
+  cursor: pointer;
+}
+
 /* 長い名前は「…」で省略して、ヘッダーが崩れないようにする */
 .header__user {
   min-width: 0;

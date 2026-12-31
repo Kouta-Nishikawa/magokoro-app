@@ -2,9 +2,13 @@
   <%= link_to root_path, class: "header__logo" do %>
     <span aria-hidden="true">🍼</span> 真心アプリ
   <% end %>
-  <%# ログアウトのボタンは #11 で追加する %>
   <% if user_signed_in? %>
-    <span class="header__user"><%= current_user.name %>さん</span>
+    <div class="header__account">
+      <span class="header__user"><%= current_user.name %>さん</span>
+      <%# button_to はフォームを作るため、DELETEメソッドとCSRFトークンを送れる %>
+      <%= button_to "ログアウト", destroy_user_session_path, method: :delete,
+            class: "button button--outline button--small", form_class: "header__logout" %>
+    </div>
   <% else %>
     <%= link_to "ログイン", new_user_session_path, class: "button button--outline button--small" %>
   <% end %>

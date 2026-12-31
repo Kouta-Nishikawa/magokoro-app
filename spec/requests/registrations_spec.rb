@@ -1,14 +1,7 @@
 require "rails_helper"
 
 RSpec.describe "ユーザー登録", type: :request do
-  let(:user_params) do
-    {
-      name: "テスト太郎",
-      email: "taro@example.com",
-      password: "password123",
-      password_confirmation: "password123"
-    }
-  end
+  let(:user_params) { attributes_for(:user, email: "taro@example.com") }
 
   def register(overrides = {})
     post user_registration_path, params: { user: user_params.merge(overrides) }
@@ -37,7 +30,7 @@ RSpec.describe "ユーザー登録", type: :request do
   end
 
   it "登録済みのメールアドレスでは保存されない" do
-    User.create!(user_params)
+    create(:user, email: user_params[:email])
 
     expect { register }.not_to change(User, :count)
     expect(response.body).to include("メールアドレスはすでに存在します")

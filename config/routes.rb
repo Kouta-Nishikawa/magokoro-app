@@ -11,10 +11,12 @@ Rails.application.routes.draw do
 
   root "static_pages#top"
 
-  # ユーザー登録のURLだけを公開する(アカウント削除などはMVPにないため)
+  # 使うURLだけを公開する(アカウント削除などはMVPにないため)
   devise_for :users, skip: [ :sessions, :registrations ]
   devise_scope :user do
     get "users/sign_up", to: "devise/registrations#new", as: :new_user_registration
     post "users", to: "devise/registrations#create", as: :user_registration
+    get "users/sign_in", to: "devise/sessions#new", as: :new_user_session
+    post "users/sign_in", to: "devise/sessions#create", as: :user_session
   end
 end

@@ -23,10 +23,10 @@ RSpec.describe "ログイン・ログアウト", type: :request do
     expect(response.body).to include("ログイン", "メールアドレス", "パスワード")
   end
 
-  it "正しいメールアドレスとパスワードでログインできる" do
+  it "正しいメールアドレスとパスワードでログインすると、ホーム画面へ移る" do
     log_in
 
-    expect(response).to redirect_to(root_path)
+    expect(response).to redirect_to(home_path)
     follow_redirect!
     expect(response.body).to include("ログインしました")
   end
@@ -56,12 +56,12 @@ RSpec.describe "ログイン・ログアウト", type: :request do
     expect(response.body).not_to include(new_user_session_path, new_user_registration_path, "ゲストログイン")
   end
 
-  it "ログイン後にログイン画面を開くと、TOPページへ戻される" do
+  it "ログイン後にログイン画面を開くと、ホーム画面へ移る" do
     log_in
 
     get new_user_session_path
 
-    expect(response).to redirect_to(root_path)
+    expect(response).to redirect_to(home_path)
   end
 
   describe "ログアウト" do

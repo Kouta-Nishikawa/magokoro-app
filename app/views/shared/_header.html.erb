@@ -1,5 +1,6 @@
 <header class="header">
-  <%= link_to root_path, class: "header__logo" do %>
+  <%# ログイン中はロゴからホームへ戻れるようにする %>
+  <%= link_to (user_signed_in? ? home_path : root_path), class: "header__logo" do %>
     <span aria-hidden="true">🍼</span> 真心アプリ
   <% end %>
   <% if user_signed_in? %>

@@ -1,0 +1,19 @@
+<%# このビューがある画面では、レイアウトがフッターの代わりにタブバーを表示する %>
+<% content_for :tab_bar do %>
+  <%= render "shared/tab_bar" %>
+<% end %>
+
+<%= render "child_header" %>
+
+<%# 家族グループ作成のリンク先は仮。#13で差し替える %>
+<%= link_to "#", class: "home-entry" do %>
+  <span>家族グループを作成する（準備中）</span>
+  <span aria-hidden="true">›</span>
+<% end %>
+
+<%= render "summary" %>
+<%= render "date_bar" %>
+<%= render "timeline" %>
+
+<%# 記録画面は未実装のため、リンク先は仮 %>
+<%= link_to "＋ 記録する", "#", class: "button button--primary home-add" %>

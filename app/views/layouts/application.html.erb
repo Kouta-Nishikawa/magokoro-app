@@ -31,6 +31,11 @@
       <% end %>
       <%= yield %>
     </main>
-    <%= render "shared/footer" %>
+    <%# タブバーがある画面では、重ならないようにフッターを出さない %>
+    <% if content_for?(:tab_bar) %>
+      <%= yield :tab_bar %>
+    <% else %>
+      <%= render "shared/footer" %>
+    <% end %>
   </body>
 </html>

@@ -1,0 +1,30 @@
+<%# 仮データ。育児記録の実装時に、当日の記録へ置き換える %>
+<% records = [
+  { time: "21:40", icon: :sleep, title: "寝る", detail: "ねんね開始" },
+  { time: "21:15", icon: :formula, title: "ミルク", detail: "120ml" },
+  { time: "20:50", icon: :urine, title: "おしっこ", detail: nil },
+  { time: "19:30", icon: :breast_milk, title: "母乳", detail: "12分" },
+  { time: "18:10", icon: :meal, title: "食事", detail: "10倍がゆ 小さじ3" }
+] %>
+
+<p class="home-sample">※表示中の子どもと記録はサンプルです</p>
+
+<% records.group_by { |record| record[:time].split(":").first }.each do |hour, hourly_records| %>
+  <section class="timeline">
+    <h2 class="timeline__hour"><%= hour %>時</h2>
+    <ul class="timeline__list">
+      <% hourly_records.each do |record| %>
+        <li class="timeline__record">
+          <%= icon record[:icon], class_name: "timeline__icon timeline__icon--#{record[:icon]}" %>
+          <div>
+            <strong><%= record[:title] %></strong>
+            <% if record[:detail] %>
+              <p class="timeline__detail"><%= record[:detail] %></p>
+            <% end %>
+          </div>
+          <time class="timeline__time"><%= record[:time] %></time>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>

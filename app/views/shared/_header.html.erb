@@ -2,6 +2,10 @@
   <%= link_to root_path, class: "header__logo" do %>
     <span aria-hidden="true">🍼</span> 真心アプリ
   <% end %>
-  <%# リンク先は仮。ログイン状態による切り替えは #10 で追加する %>
-  <%= link_to "ログイン", "#", class: "button button--outline button--small" %>
+  <%# ログアウトのボタンは #11 で追加する %>
+  <% if user_signed_in? %>
+    <span class="header__user"><%= current_user.name %>さん</span>
+  <% else %>
+    <%= link_to "ログイン", new_user_session_path, class: "button button--outline button--small" %>
+  <% end %>
 </header>

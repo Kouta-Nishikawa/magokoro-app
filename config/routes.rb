@@ -11,6 +11,9 @@ Rails.application.routes.draw do
 
   root "static_pages#top"
 
+  # ログイン後のホーム画面
+  get "home", to: "home#show", as: :home
+
   # 使うURLだけを公開する(アカウント削除などはMVPにないため)
   devise_for :users, skip: [ :sessions, :registrations ]
   devise_scope :user do

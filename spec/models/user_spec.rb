@@ -55,4 +55,21 @@ RSpec.describe User, type: :model do
     expect(user).to be_invalid
     expect(user.errors.full_messages).to include("メールアドレスはすでに存在します")
   end
+
+  describe ".create_guest!" do
+    it "ゲスト用のユーザーを作る" do
+      guest = User.create_guest!
+
+      expect(guest).to be_persisted
+      expect(guest).to have_attributes(name: "ゲスト", is_guest: true)
+    end
+
+    it "呼ぶたびに、メールアドレスとパスワードが違うユーザーになる" do
+      first = User.create_guest!
+      second = User.create_guest!
+
+      expect(second.email).not_to eq(first.email)
+      expect(second.password).not_to eq(first.password)
+    end
+  end
 end

@@ -14,6 +14,9 @@ Rails.application.routes.draw do
   # ログイン後のホーム画面
   get "home", to: "home#show", as: :home
 
+  # ゲストログイン(ユーザーを作るのでPOST)
+  post "guest_login", to: "guest_sessions#create", as: :guest_session
+
   # 使うURLだけを公開する(アカウント削除などはMVPにないため)
   devise_for :users, skip: [ :sessions, :registrations ]
   devise_scope :user do

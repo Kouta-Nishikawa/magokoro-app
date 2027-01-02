@@ -1,0 +1,28 @@
+<% content_for :title, "家族グループ一覧 | 真心アプリ" %>
+
+<section class="card">
+  <h1 class="card__title">家族グループ一覧</h1>
+
+  <% if @family_groups.any? %>
+    <ul class="family-group-list">
+      <% @family_groups.each do |family_group| %>
+        <li>
+          <%= link_to family_group, class: "family-group-list__link" do %>
+            <span class="family-group-list__name"><%= family_group.name %></span>
+            <% if family_group == @current_family_group %>
+              <span class="family-group-list__current">表示中</span>
+            <% end %>
+            <span class="family-group-list__count"><%= family_group.family_memberships.size %>人</span>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p>まだ家族グループがありません。</p>
+  <% end %>
+
+  <div class="hero__actions">
+    <%= link_to "新しい家族グループを作成する", new_family_group_path, class: "button button--primary" %>
+    <%= link_to "ホームに戻る", home_path, class: "button button--outline" %>
+  </div>
+</section>

@@ -14,7 +14,7 @@ Rails.application.routes.draw do
   # ログイン後のホーム画面
   get "home", to: "home#show", as: :home
 
-  resources :family_groups, only: [ :new, :create, :show ]
+  resources :family_groups, only: [ :index, :new, :create, :show ]
 
   # ゲストログイン(ユーザーを作るのでPOST)
   post "guest_login", to: "guest_sessions#create", as: :guest_session

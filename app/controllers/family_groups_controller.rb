@@ -1,6 +1,14 @@
-# 家族グループの作成と表示。一覧・切り替えは #16
+# 家族グループの一覧・作成・表示。切り替えは #16
 class FamilyGroupsController < ApplicationController
   before_action :authenticate_user!
+
+  def index
+    # 自分が参加した順に並べる。preloadで所属をまとめて読み込み、人数の表示でN+1が起きないようにする
+    @family_groups = current_user.family_groups
+                                 .preload(:family_memberships)
+                                 .order(family_memberships: { created_at: :asc, id: :asc })
+    @current_family_group = current_user.current_family_group
+  end
 
   def new
     @family_group = FamilyGroup.new

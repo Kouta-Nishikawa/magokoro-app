@@ -7,6 +7,11 @@ class User < ApplicationRecord
 
   validates :name, presence: true, length: { maximum: 50 }
 
+  # ホームに表示するグループ。最後に参加したものを選ぶ(切り替えは #16)
+  def current_family_group
+    family_groups.order(family_memberships: { created_at: :desc, id: :desc }).first
+  end
+
   # ゲストは毎回新しく作り、ほかのゲストや実ユーザーと共有しない。
   # サンプルデータは、各機能ができた時にここへ追加する
   # 途中で失敗した場合に、ユーザーだけが残らないようにまとめて保存する

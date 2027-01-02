@@ -287,6 +287,11 @@ body {
 .back-link a {
   display: inline-block;
   padding: 8px 16px;
+}
+
+/* 補助的なリンクは、控えめな同じ色にそろえる */
+.back-link a,
+.sub-link a {
   color: var(--color-text-sub);
 }
 

@@ -13,6 +13,7 @@
               <span class="family-group-list__current">表示中</span>
             <% end %>
             <span class="family-group-list__count"><%= family_group.family_memberships.size %>人</span>
+            <span class="family-group-list__arrow" aria-hidden="true">›</span>
           <% end %>
         </li>
       <% end %>
@@ -23,6 +24,6 @@
 
   <div class="hero__actions">
     <%= link_to "新しい家族グループを作成する", new_family_group_path, class: "button button--primary" %>
-    <%= link_to "ホームに戻る", home_path, class: "button button--outline" %>
+    <%= link_to "ホームへ", home_path, class: "button button--outline" %>
   </div>
 </section>

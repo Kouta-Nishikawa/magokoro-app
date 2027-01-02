@@ -287,7 +287,28 @@ RSpec.describe "家族グループ", type: :request do
 
       get family_group_path(group)
 
-      expect(page.at_css("main a[href='#{family_groups_path}']")).to be_present
+      expect(page.at_css("main a[href='#{family_groups_path}']").text).to eq("家族グループ一覧へ")
+    end
+
+    it "詳細画面のホームへのボタンは、目立たせない" do
+      group = join_group("DX家")
+      log_in
+
+      get family_group_path(group)
+
+      home_link = page.at_css("main a[href='#{home_path}']")
+      expect(home_link.text).to eq("ホームへ")
+      expect(page.at_css("main .button--primary")).to be_nil
+    end
+
+    it "一覧の各行に矢印が付き、ホームへ移動できる" do
+      join_group("DX家")
+      log_in
+
+      get family_groups_path
+
+      expect(page.at_css(".family-group-list__arrow").text).to eq("›")
+      expect(page.at_css("main a[href='#{home_path}']").text).to eq("ホームへ")
     end
 
     it "グループや人数が増えても、SQLの回数は増えない" do

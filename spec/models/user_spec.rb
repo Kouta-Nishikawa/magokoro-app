@@ -64,6 +64,18 @@ RSpec.describe User, type: :model do
       expect(guest).to have_attributes(name: "ゲスト", is_guest: true)
     end
 
+    it "サンプルの家族グループに所属する" do
+      expect(User.create_guest!.family_groups.map(&:name)).to eq([ "サンプル家族" ])
+    end
+
+    it "グループの作成に失敗すると、ユーザーも保存されない" do
+      allow_any_instance_of(FamilyMembership).to receive(:create_or_update).and_raise(ActiveRecord::StatementInvalid)
+
+      expect { User.create_guest! }.to raise_error(ActiveRecord::StatementInvalid)
+      expect(User.count).to eq(0)
+      expect(FamilyGroup.count).to eq(0)
+    end
+
     it "呼ぶたびに、メールアドレスとパスワードが違うユーザーになる" do
       first = User.create_guest!
       second = User.create_guest!

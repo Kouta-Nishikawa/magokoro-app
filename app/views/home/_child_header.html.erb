@@ -1,9 +1,11 @@
-<%# 仮表示。子ども管理・家族グループの実装時に置き換える %>
+<%# 子どもの情報は仮表示。子ども管理の実装時に置き換える %>
 <div class="home-child">
   <%= icon :child, class_name: "home-child__avatar" %>
   <div>
     <h1 class="home-child__name">そらちゃん</h1>
     <p class="home-child__age">生後3ヶ月8日</p>
   </div>
-  <span class="home-child__group">西川家</span>
+  <% if @family_group %>
+    <%= link_to @family_group.name, @family_group, class: "home-child__group" %>
+  <% end %>
 </div>

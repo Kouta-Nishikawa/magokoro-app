@@ -19,6 +19,8 @@ class FamilyGroupsController < ApplicationController
   def show
     # 自分が所属するグループの中から探す。所属していないIDは404になる
     @family_group = current_user.family_groups.find(params[:id])
+    # 参加した順に並べる。includesでユーザーをまとめて読み込み、N+1を防ぐ
+    @memberships = @family_group.family_memberships.includes(:user).order(:created_at, :id)
   end
 
   private

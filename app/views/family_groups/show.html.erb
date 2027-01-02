@@ -3,6 +3,14 @@
 <section class="card">
   <h1 class="card__title family-group__name"><%= @family_group.name %></h1>
 
+  <%# 表示するのは名前だけ。メールアドレスは出さない %>
+  <h2 class="family-group__heading">メンバー（<%= @memberships.size %>人）</h2>
+  <ul class="family-group__members">
+    <% @memberships.each do |membership| %>
+      <li><%= membership.user.name %>さん<%= "（あなた）" if membership.user_id == current_user.id %></li>
+    <% end %>
+  </ul>
+
   <div class="hero__actions">
     <%= link_to "ホームに戻る", home_path, class: "button button--primary" %>
     <%= link_to "別のグループを作成する", new_family_group_path, class: "button button--outline" %>

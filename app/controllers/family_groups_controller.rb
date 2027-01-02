@@ -1,6 +1,7 @@
 # 家族グループの一覧・作成・表示。切り替えは #16
 class FamilyGroupsController < ApplicationController
   before_action :authenticate_user!
+  before_action :set_cancel_path, only: [ :new, :create ]
 
   def index
     # 自分が参加した順に並べる。preloadで所属をまとめて読み込み、人数の表示でN+1が起きないようにする
@@ -32,6 +33,11 @@ class FamilyGroupsController < ApplicationController
   end
 
   private
+
+  # 「キャンセル」の戻り先。所属があれば一覧、なければホーム
+  def set_cancel_path
+    @cancel_path = current_user.family_groups.exists? ? family_groups_path : home_path
+  end
 
   # 受け取るのは名前だけ。招待トークンやユーザーIDは送られても無視する
   def family_group_params

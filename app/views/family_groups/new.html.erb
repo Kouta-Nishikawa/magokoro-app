@@ -14,4 +14,9 @@
 
     <%= f.submit "作成する", class: "button button--primary" %>
   <% end %>
+
+  <%# フォームの中に置くと主ボタンの色になるため、外に置く %>
+  <div class="hero__actions">
+    <%= link_to "キャンセル", @cancel_path, class: "button button--outline" %>
+  </div>
 </section>

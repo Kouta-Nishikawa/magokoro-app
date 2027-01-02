@@ -207,6 +207,113 @@ RSpec.describe "家族グループ", type: :request do
     expect(page.at_css("a.home-child__group").text).to eq("後から参加した家")
   end
 
+  describe "一覧" do
+    def join_group(name, member: user, **attributes)
+      group = create(:family_group, name: name)
+      create(:family_membership, user: member, family_group: group, **attributes)
+      group
+    end
+
+    def listed_names
+      page.css(".family-group-list__name").map(&:text)
+    end
+
+    it "自分の所属グループだけが、参加した順に表示される" do
+      join_group("佐藤家", created_at: 1.day.ago)
+      join_group("DX家", created_at: 2.days.ago)
+      join_group("他人の家", member: create(:user))
+      log_in
+
+      get family_groups_path
+
+      expect(listed_names).to eq([ "DX家", "佐藤家" ])
+    end
+
+    it "各グループから詳細画面へ移動でき、作成画面へのリンクがある" do
+      group = join_group("DX家")
+      log_in
+
+      get family_groups_path
+
+      expect(page.at_css("a.family-group-list__link")["href"]).to eq(family_group_path(group))
+      expect(page.at_css("main a[href='#{new_family_group_path}']")).to be_present
+    end
+
+    it "メンバー人数が正しく表示される" do
+      group = join_group("DX家", created_at: 2.days.ago)
+      2.times { create(:family_membership, family_group: group) }
+      join_group("佐藤家")
+      log_in
+
+      get family_groups_path
+
+      expect(page.css(".family-group-list__count").map(&:text)).to eq([ "3人", "1人" ])
+    end
+
+    it "ホームに表示中のグループにだけ「表示中」が付く" do
+      join_group("DX家", created_at: 1.day.ago)
+      join_group("佐藤家")
+      log_in
+
+      get family_groups_path
+
+      current = page.css(".family-group-list__link").select { |link| link.text.include?("表示中") }
+      expect(current.map { |link| link.at_css(".family-group-list__name").text }).to eq([ "佐藤家" ])
+    end
+
+    it "所属がない場合は、その旨と作成への入口が表示される" do
+      log_in
+
+      get family_groups_path
+
+      expect(page.at_css("main").text).to include("まだ家族グループがありません")
+      expect(page.at_css("main a[href='#{new_family_group_path}']")).to be_present
+    end
+
+    it "招待トークンとメールアドレスは表示されない" do
+      group = join_group("DX家")
+      other = create(:user)
+      create(:family_membership, user: other, family_group: group)
+      log_in
+
+      get family_groups_path
+
+      expect(response.body).not_to include(group.invite_token, user.email, other.email)
+    end
+
+    it "詳細画面から一覧へ戻れる" do
+      group = join_group("DX家")
+      log_in
+
+      get family_group_path(group)
+
+      expect(page.at_css("main a[href='#{family_groups_path}']")).to be_present
+    end
+
+    it "グループや人数が増えても、SQLの回数は増えない" do
+      join_group("DX家")
+      log_in
+
+      count_queries = lambda do
+        count = 0
+        counter = ->(*, payload) { count += 1 unless payload[:name] == "SCHEMA" || payload[:cached] }
+        ActiveSupport::Notifications.subscribed(counter, "sql.active_record") { get family_groups_path }
+        count
+      end
+
+      before = count_queries.call
+      3.times { |i| create(:family_membership, family_group: join_group("追加の家#{i}")) }
+
+      expect(count_queries.call).to eq(before)
+    end
+
+    it "未ログインではログイン画面へ移る" do
+      get family_groups_path
+
+      expect(response).to redirect_to(new_user_session_path)
+    end
+  end
+
   context "未ログイン" do
     it "作成画面はログイン画面へ移る" do
       get new_family_group_path

@@ -7,6 +7,14 @@ RSpec.describe "ユーザー登録", type: :request do
     post user_registration_path, params: { user: user_params.merge(overrides) }
   end
 
+  it "登録画面に、TOPページへ戻るリンクがある" do
+    get new_user_registration_path
+
+    link = response.parsed_body.at_css("main .back-link a")
+    expect(link.text).to eq("トップへ戻る")
+    expect(link["href"]).to eq(root_path)
+  end
+
   it "登録画面を表示できる" do
     get new_user_registration_path
 

@@ -16,6 +16,14 @@ RSpec.describe "ログイン・ログアウト", type: :request do
     expect(response.body).not_to include("#{user.name}さん")
   end
 
+  it "ログイン画面に、TOPページへ戻るリンクがある" do
+    get new_user_session_path
+
+    link = response.parsed_body.at_css("main .back-link a")
+    expect(link.text).to eq("トップへ戻る")
+    expect(link["href"]).to eq(root_path)
+  end
+
   it "ログイン画面を表示できる" do
     get new_user_session_path
 

@@ -207,6 +207,43 @@ RSpec.describe "家族グループ", type: :request do
     expect(page.at_css("a.home-child__group").text).to eq("後から参加した家")
   end
 
+  describe "作成画面のキャンセル" do
+    before { log_in }
+
+    def cancel_link
+      page.css("main a").find { |link| link.text == "キャンセル" }
+    end
+
+    it "所属グループがなければ、ホームへ戻る" do
+      get new_family_group_path
+
+      expect(cancel_link["href"]).to eq(home_path)
+      expect(cancel_link["class"]).to include("button--outline")
+    end
+
+    it "所属グループがあれば、家族グループ一覧へ戻る" do
+      create(:family_membership, user: user)
+
+      get new_family_group_path
+
+      expect(cancel_link["href"]).to eq(family_groups_path)
+    end
+
+    it "入力エラーの後も、所属がなければホームへ戻る" do
+      create_group(name: "")
+
+      expect(cancel_link["href"]).to eq(home_path)
+    end
+
+    it "入力エラーの後も、所属があれば一覧へ戻る" do
+      create(:family_membership, user: user)
+
+      create_group(name: "")
+
+      expect(cancel_link["href"]).to eq(family_groups_path)
+    end
+  end
+
   describe "一覧" do
     def join_group(name, member: user, **attributes)
       group = create(:family_group, name: name)

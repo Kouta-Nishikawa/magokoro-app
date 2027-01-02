@@ -5,10 +5,11 @@
 
 <%= render "child_header" %>
 
-<%# 家族グループ作成のリンク先は仮。#13で差し替える %>
-<%= link_to "#", class: "home-entry" do %>
-  <span>家族グループを作成する（準備中）</span>
-  <span aria-hidden="true">›</span>
+<% unless @family_group %>
+  <%= link_to new_family_group_path, class: "home-entry" do %>
+    <span>家族グループを作成する</span>
+    <span aria-hidden="true">›</span>
+  <% end %>
 <% end %>
 
 <%= render "summary" %>

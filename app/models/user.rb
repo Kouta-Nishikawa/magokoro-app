@@ -9,12 +9,17 @@ class User < ApplicationRecord
 
   # ゲストは毎回新しく作り、ほかのゲストや実ユーザーと共有しない。
   # サンプルデータは、各機能ができた時にここへ追加する
+  # 途中で失敗した場合に、ユーザーだけが残らないようにまとめて保存する
   def self.create_guest!
-    create!(
-      name: "ゲスト",
-      email: "guest_#{SecureRandom.uuid}@example.com",
-      password: SecureRandom.urlsafe_base64(32),
-      is_guest: true
-    )
+    transaction do
+      guest = create!(
+        name: "ゲスト",
+        email: "guest_#{SecureRandom.uuid}@example.com",
+        password: SecureRandom.urlsafe_base64(32),
+        is_guest: true
+      )
+      guest.family_groups.create!(name: "サンプル家族")
+      guest
+    end
   end
 end

@@ -99,6 +99,114 @@ RSpec.describe "家族グループ", type: :request do
     end
   end
 
+  describe "メンバー一覧" do
+    let(:family_group) { create(:family_group) }
+
+    def member_names
+      page.css(".family-group__members li").map { |item| item.text.strip }
+    end
+
+    def join(member, **attributes)
+      create(:family_membership, user: member, family_group: family_group, **attributes)
+    end
+
+    it "参加した順に名前が表示され、自分には「（あなた）」が付く" do
+      join(user, created_at: 2.days.ago)
+      join(create(:user, name: "はなこ"), created_at: 1.day.ago)
+      join(create(:user, name: "じろう"), created_at: 3.days.ago)
+      log_in
+
+      get family_group_path(family_group)
+
+      expect(member_names).to eq([ "じろうさん", "#{user.name}さん（あなた）", "はなこさん" ])
+      expect(page.at_css("main").text).to include("メンバー（3人）")
+    end
+
+    it "メールアドレスは表示されない" do
+      other = create(:user)
+      join(user)
+      join(other)
+      log_in
+
+      get family_group_path(family_group)
+
+      expect(response.body).not_to include(user.email, other.email)
+    end
+
+    it "別のグループのメンバーは表示されない" do
+      join(user)
+      create(:family_membership, user: create(:user, name: "よその人"))
+      log_in
+
+      get family_group_path(family_group)
+
+      expect(member_names).to eq([ "#{user.name}さん（あなた）" ])
+    end
+
+    it "所属していないユーザーは404で、メンバー名が見えない" do
+      # 詳細エラー画面はテストコードも表示するため、コードに書かれないランダムな名前で調べる
+      member_name = "member-#{SecureRandom.hex(8)}"
+      join(create(:user, name: member_name))
+      log_in
+
+      get family_group_path(family_group)
+
+      expect(response).to have_http_status(:not_found)
+      expect(response.body).not_to include(member_name)
+    end
+
+    it "メンバーが増えても、SQLの回数は増えない" do
+      join(user)
+      log_in
+
+      count_queries = lambda do
+        count = 0
+        counter = ->(*, payload) { count += 1 unless payload[:name] == "SCHEMA" || payload[:cached] }
+        ActiveSupport::Notifications.subscribed(counter, "sql.active_record") { get family_group_path(family_group) }
+        count
+      end
+
+      with_one_member = count_queries.call
+      3.times { join(create(:user)) }
+
+      expect(count_queries.call).to eq(with_one_member)
+    end
+  end
+
+  describe "招待トークン" do
+    let!(:family_group) { create(:family_membership, user: user).family_group }
+
+    before { log_in }
+
+    it "ホーム画面に表示されない" do
+      get home_path
+
+      expect(response.body).to include(family_group.name)
+      expect(response.body).not_to include(family_group.invite_token)
+    end
+
+    it "詳細画面に表示されない" do
+      get family_group_path(family_group)
+
+      expect(response.body).to include(family_group.name)
+      expect(response.body).not_to include(family_group.invite_token)
+    end
+  end
+
+  it "参加日時が同じでも、後から参加したグループがホームに表示される" do
+    joined_at = 1.day.ago
+    # グループのidではなく参加の順で決まることを確かめるため、後に作ったグループへ先に参加する
+    later_group = create(:family_group, name: "後から参加した家")
+    earlier_group = create(:family_group, name: "先に参加した家")
+    create(:family_membership, user: user, family_group: earlier_group, created_at: joined_at)
+    create(:family_membership, user: user, family_group: later_group, created_at: joined_at)
+    log_in
+
+    get home_path
+
+    expect(page.at_css("a.home-child__group").text).to eq("後から参加した家")
+  end
+
   context "未ログイン" do
     it "作成画面はログイン画面へ移る" do
       get new_family_group_path
@@ -131,5 +239,14 @@ RSpec.describe "家族グループ", type: :request do
       get family_group_path(first_group)
       expect(response).to have_http_status(:not_found)
     end
+  end
+
+  it "ゲストのサンプル家族には、ゲストの名前が表示される" do
+    post guest_session_path
+
+    get family_group_path(User.last.family_groups.sole)
+
+    expect(page.at_css("h1").text).to eq("サンプル家族")
+    expect(page.css(".family-group__members li").map { |item| item.text.strip }).to eq([ "ゲストさん（あなた）" ])
   end
 end

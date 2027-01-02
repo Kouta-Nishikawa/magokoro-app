@@ -1,0 +1,10 @@
+<% content_for :title, "#{@family_group.name} | 真心アプリ" %>
+
+<section class="card">
+  <h1 class="card__title family-group__name"><%= @family_group.name %></h1>
+
+  <div class="hero__actions">
+    <%= link_to "ホームに戻る", home_path, class: "button button--primary" %>
+    <%= link_to "別のグループを作成する", new_family_group_path, class: "button button--outline" %>
+  </div>
+</section>

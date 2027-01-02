@@ -1,0 +1,11 @@
+<%# フォームの入力エラーを表示する。見た目はDeviseのエラー表示と共通 %>
+<% if object.errors.any? %>
+  <div id="error_explanation" role="alert">
+    <h2>入力内容を確認してください</h2>
+    <ul>
+      <% object.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>

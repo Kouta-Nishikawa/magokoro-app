@@ -1,0 +1,17 @@
+<% content_for :title, "家族グループ作成 | 真心アプリ" %>
+
+<section class="card">
+  <h1 class="card__title">家族グループを作成</h1>
+
+  <%= form_with model: @family_group, class: "form" do |f| %>
+    <%= render "shared/error_messages", object: @family_group %>
+
+    <div class="form__field">
+      <%= f.label :name %>
+      <%= f.text_field :name, autofocus: true, placeholder: "例: 佐藤家" %>
+      <small class="form__hint">50文字以内で入力してください</small>
+    </div>
+
+    <%= f.submit "作成する", class: "button button--primary" %>
+  <% end %>
+</section>

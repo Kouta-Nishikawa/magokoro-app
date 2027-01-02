@@ -206,7 +206,12 @@ body {
   cursor: pointer;
 }
 
-/* Deviseのエラー表示 */
+/* 長いグループ名は折り返す */
+.family-group__name {
+  overflow-wrap: anywhere;
+}
+
+/* フォームの入力エラー表示 */
 #error_explanation {
   padding: 12px 16px;
   border: 2px solid var(--color-error);

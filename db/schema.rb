@@ -10,9 +10,26 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_30_133541) do
+ActiveRecord::Schema[8.1].define(version: 2027_01_02_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "family_groups", force: :cascade do |t|
+    t.string "name", limit: 100, null: false
+    t.string "invite_token", limit: 255, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["invite_token"], name: "index_family_groups_on_invite_token", unique: true
+  end
+
+  create_table "family_memberships", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "family_group_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["family_group_id"], name: "index_family_memberships_on_family_group_id"
+    t.index ["user_id", "family_group_id"], name: "index_family_memberships_on_user_id_and_family_group_id", unique: true
+  end
 
   create_table "users", force: :cascade do |t|
     t.string "name", null: false
@@ -26,4 +43,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_133541) do
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end
+
+  add_foreign_key "family_memberships", "family_groups"
+  add_foreign_key "family_memberships", "users"
 end
